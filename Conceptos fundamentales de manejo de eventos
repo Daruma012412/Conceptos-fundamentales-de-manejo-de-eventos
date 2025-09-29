@@ -1,0 +1,75 @@
+import javax.swing.*;
+import java.awt.*;
+import java.awt.event.*;
+
+public class ToDoListApp {
+
+    private DefaultListModel<String> taskModel;
+    private JList<String> taskList;
+    private JTextField taskField;
+
+    public static void main(String[] args) {
+        SwingUtilities.invokeLater(() -> new ToDoListApp().createGUI());
+    }
+
+    public void createGUI() {
+        // Crear ventana principal
+        JFrame frame = new JFrame("Lista de Tareas");
+        frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+        frame.setSize(400, 500);
+        frame.setLayout(new BorderLayout());
+
+        // Campo para escribir nuevas tareas
+        taskField = new JTextField();
+        frame.add(taskField, BorderLayout.NORTH);
+
+        // Lista para mostrar las tareas
+        taskModel = new DefaultListModel<>();
+        taskList = new JList<>(taskModel);
+        frame.add(new JScrollPane(taskList), BorderLayout.CENTER);
+
+        // Panel con botones
+        JPanel buttonPanel = new JPanel();
+        JButton addButton = new JButton("Añadir Tarea");
+        JButton completeButton = new JButton("Marcar como Completada");
+        JButton deleteButton = new JButton("Eliminar Tarea");
+        buttonPanel.add(addButton);
+        buttonPanel.add(completeButton);
+        buttonPanel.add(deleteButton);
+        frame.add(buttonPanel, BorderLayout.SOUTH);
+
+        // Añadir tarea con botón o Enter
+        ActionListener addTask = e -> {
+            String text = taskField.getText().trim();
+            if (!text.isEmpty()) {
+                taskModel.addElement(text);
+                taskField.setText("");
+            }
+        };
+        addButton.addActionListener(addTask);
+        taskField.addActionListener(addTask); // Enter
+
+        // Marcar tarea como completada (cambia color a gris y tachado)
+        completeButton.addActionListener(e -> {
+            int index = taskList.getSelectedIndex();
+            if (index >= 0) {
+                String task = taskModel.getElementAt(index);
+                if (!task.startsWith("<html>")) {
+                    task = "<html><strike>" + task + "</strike></html>";
+                    taskModel.setElementAt(task, index);
+                }
+            }
+        });
+
+        // Eliminar tarea seleccionada
+        deleteButton.addActionListener(e -> {
+            int index = taskList.getSelectedIndex();
+            if (index >= 0) {
+                taskModel.remove(index);
+            }
+        });
+
+        // Mostrar ventana
+        frame.setVisible(true);
+    }
+}
